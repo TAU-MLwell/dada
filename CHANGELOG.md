@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [semantic versioning](https://semver.org/).
+
+## [1.1.0] - 2026-11-24
+
+First public release.
+
+### Added
+- 17 per-window sway metrics (`SwayFeatureExtractor`). They are invariant to sensor orientation:
+  each window uses its own principal plane, and the planar spectrum is the sum of the per-axis
+  periodograms.
+- Spectral statistics as published (Prieto et al. 1996; Huang et al. 2019). `PWR` is reported as a
+  power in g².
+- Presets: `posturography` (the default), `primary`, `posture_removed` and `gravity_horizontal`.
+  `variant()` builds any other plane/filter combination.
+- Person-level summary (`DistributionAggregator`): mean, SD and six percentiles of each metric
+  (136 features), or 64 features from the 8-metric compact set.
+- Window selectors: `AllWindowsSelector`, `AnyMovementSelector`, `StdThresholdSelector`,
+  `GaitWindowSelector` and `ExternalWindowSelector`.
+- `ActiGraphCsvLoader` for the ActiGraph raw-data CSV export. It detects where the data start, and
+  it requires the sampling rate rather than assuming one.
+- `extract_recording`, which turns one recording into per-window metrics and a person-level row,
+  optionally in parallel across windows.
+- Simpler orientation-free comparators (`dada.baselines`) and trunk gait measures
+  (`dada.gait_quality`).
+- Windows with no recorded change (identical samples on all three axes) return NaN for every
+  metric.

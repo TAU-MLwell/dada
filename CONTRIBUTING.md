@@ -1,0 +1,50 @@
+# Contributing to DADA
+
+Thank you for your interest. Bug reports, questions, new input formats and method improvements are
+all welcome.
+
+## Reporting issues and asking for help
+
+Open a GitHub issue. For a bug, include:
+- the DADA version (`python -c "import dada; print(dada.__version__)"`);
+- the Python version;
+- a minimal example: synthetic data if possible, **never identifiable participant data**;
+- the full error message.
+
+Questions about usage are welcome as issues too.
+
+## Development setup
+
+```bash
+git clone https://github.com/yarinudi/dada.git
+cd dada
+pip install -e ".[dev]"
+pytest              # the full test suite, including the README examples
+ruff check src tests
+ruff format src tests
+```
+
+## Pull requests
+
+- One topic per pull request, with tests. New metrics or stages need a test on a signal with a known
+  answer (a pure tone, a known covariance) and, where it applies, an orientation-invariance test.
+- Keep the public API stable: the feature names, the person-level column names and the preset
+  names. If a change alters any computed value, say so in `CHANGELOG.md`.
+- The code style is checked by `ruff` (configuration in `ruff.toml`). Docstrings use the Google
+  convention.
+- Tests and examples must not contain real participant data.
+
+**Adding an input format.** Subclass `dada.io.RecordingLoader` and return a `dada.io.Recording`: an
+(N, 3) array in g, the sampling rate in Hz, a participant ID, and an optional wall-clock start. Add a
+test that writes a small synthetic file in that format. See `OPEN_ISSUES.md` for the formats
+requested so far.
+
+## Use of AI tools
+
+Parts of the code, tests and documentation were drafted with an AI coding assistant (Claude Code,
+Anthropic). Every change is reviewed, tested and maintained by the authors, who make the design
+decisions. Contributors who use such tools should say so in their pull request.
+
+## Code of conduct
+
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).

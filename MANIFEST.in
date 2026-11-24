@@ -1,0 +1,2 @@
+include CHANGELOG.md CITATION.cff CODE_OF_CONDUCT.md CONTRIBUTING.md OPEN_ISSUES.md ruff.toml
+recursive-include tests *.py

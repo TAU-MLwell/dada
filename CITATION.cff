@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "DADA: posturography-style sway metrics from raw daily-life accelerometry"
+type: software
+authors:
+  - family-names: Udi
+    given-names: Yarin
+version: 1.1.0
+license: MIT
+repository-code: "https://github.com/yarinudi/dada"
+keywords:
+  - accelerometry
+  - postural sway
+  - posturography
+  - wearable sensors
+  - free-living

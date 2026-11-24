@@ -1,0 +1,48 @@
+target-version = "py311"
+line-length = 120
+output-format = "full"
+src = ["src", "tests"]
+
+[lint]
+extend-safe-fixes = ["ALL"]
+
+select = [
+    "E",
+    "F",
+    "I",
+    "UP",
+    "D",
+    "N",
+    "S",
+    "B",
+    "A",
+    "C4",
+    "RUF",
+]
+
+ignore = [
+    "D100",
+    "D104",
+    "D105",
+    "D107",
+    "D203",
+    "D213",
+    "S101",
+    "N803",
+    "N806",
+    "A002",
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["D100", "D101", "D103", "S101"]
+
+[lint.isort]
+no-lines-before = ["future"]
+required-imports = ["from __future__ import annotations"]
+combine-as-imports = true
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.pylint]
+max-args = 10
