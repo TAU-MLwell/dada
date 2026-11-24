@@ -17,6 +17,11 @@ htmlcov/
 .env
 *.csv
 *.csv.gz
+!examples/data/*.csv
+!examples/data/*.csv.gz
 *.gt3x
 *.cwa
 *.bin
+
+# Example outputs (notebooks write here)
+examples/output/
