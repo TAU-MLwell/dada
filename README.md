@@ -7,6 +7,10 @@ computes 17 sway metrics per window. These are the time- and frequency-domain me
 posturography (Prieto et al. 1996; Huang et al. 2019). It then summarises each metric across a
 person's windows into one row of 136 person-level features.
 
+![A synthetic hip-worn recording cut into 30-s windows; the sway path of one standing and one walking window in the window's own plane; and the two windows' spectra.](docs/images/dada_overview.png)
+
+*A synthetic example recording, from [`examples/01_quickstart.ipynb`](examples/01_quickstart.ipynb).*
+
 What sets it apart:
 - **Orientation-invariant.** Each window is projected onto its own principal plane, and the planar
   spectrum is the sum of the per-axis spectra. Every metric is therefore unchanged when the sensor
@@ -36,6 +40,9 @@ cd dada
 pip install -e ".[dev]"
 pytest
 ```
+
+To run the example notebooks, install the `examples` extra (matplotlib and JupyterLab) as well:
+`pip install -e ".[examples]"`.
 
 ## Input
 
@@ -119,6 +126,18 @@ few hundred windows.
 **Thread oversubscription.** When you run many processes, set `OMP_NUM_THREADS=1` (and the same for
 `OPENBLAS_NUM_THREADS` / `MKL_NUM_THREADS`). This stops each process from also starting its own
 BLAS threads.
+
+## Examples
+
+The [`examples/`](examples/) folder has notebooks, stored with their outputs and run by CI on every
+pull request:
+- [`01_quickstart.ipynb`](examples/01_quickstart.ipynb): one recording from file to features, and
+  what the extractor computes inside a window;
+- [`02_many_recordings.ipynb`](examples/02_many_recordings.ipynb): many recordings into one cohort
+  table, in parallel.
+
+They run on small **synthetic** recordings in the ActiGraph CSV format
+([`examples/data/`](examples/data/README.md)), not on data from any person.
 
 ## Metrics
 

@@ -3,6 +3,15 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `examples/`: two notebooks (`01_quickstart`, `02_many_recordings`) with figures, four synthetic
+  ActiGraph-format recordings and the script that generates them. CI runs the notebooks.
+- An overview figure at the top of the README.
+- The `examples` extra (`pip install -e ".[examples]"`) and a pre-commit configuration (ruff,
+  nbstripout).
+
 ## [1.1.0] - 2026-11-24
 
 First public release.
