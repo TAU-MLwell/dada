@@ -31,7 +31,8 @@ Changelog = "https://github.com/yarinudi/dada/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest"]
-dev = ["pytest", "ruff"]
+dev = ["pytest", "ruff", "nbmake", "nbstripout", "pre-commit"]
+examples = ["matplotlib>=3.7", "jupyterlab>=4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -18,11 +18,16 @@ Questions about usage are welcome as issues too.
 ```bash
 git clone https://github.com/yarinudi/dada.git
 cd dada
-pip install -e ".[dev]"
+pip install -e ".[dev,examples]"
+pre-commit install  # ruff, nbstripout and basic file checks on every commit
 pytest              # the full test suite, including the README examples
-ruff check src tests
-ruff format src tests
+pytest --nbmake examples   # the example notebooks, as CI runs them
 ```
+
+**Notebooks** in `examples/` are committed with their outputs, so they show their figures on GitHub.
+Run a notebook from top to bottom before committing it. The nbstripout hook removes execution counts
+and environment metadata but keeps the outputs. Check that no output shows a local path, a user name
+or real data.
 
 ## Pull requests
 
