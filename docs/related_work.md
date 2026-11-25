@@ -16,6 +16,8 @@ every work the README cites.
 | Huang, Ofek & Gilad-Bachrach (2019), and its reference implementation GaitAndBalanceApp | The metrics implemented for depth-camera (Kinect) trajectories in the camera's fixed transverse plane | The 95% ellipse and its circumference term, the Hamming-windowed periodogram and the low-frequency cutoff | A Python library rather than an application. The planar spectrum is the sum of the two per-axis spectra rather than the spectrum of the complex signal x + iz (see below), and the spectral statistics follow Prieto et al. (1996) |
 | Meyer et al. (2023, 2024) | Sway metrics from chest- and thigh-worn sensors in free-living standing bouts found by a neural-network activity classifier; each person summarised by the distribution of their window metrics | The person-level summary by distribution (means, SDs and percentiles of the window metrics) | Needs no activity classifier: which windows to use is a pluggable choice (all windows, any movement, a vector-magnitude SD threshold, or gait windows). Works for any sensor placement |
 | Albites-Sanabria et al. (2024) | Prieto-type sway measures in real-world standing bouts, found by a finite-state machine, from a single waist-level device worn for a week by older adults | — | As for Meyer et al. |
+| Ellsworth et al. (2025) | Centre-of-mass acceleration from a smartphone placed at an arbitrary position during quiet standing, estimated with rigid-body kinematics and an inverted-pendulum model and validated against force-plate centre of pressure | — | Uses no body model and no conversion to centre of mass: the metrics stay on acceleration and are made invariant to the sensor's orientation (not to its placement; see [limitations.md](limitations.md)) |
+| Leová et al. (2026) | Frequency analysis of the magnitudes of the 3-D trunk acceleration and orientation vectors from a lower-back sensor during the Romberg test, which separated patients with cerebellar ataxia from controls | — | Keeps the planar posturography metrics, in each window's principal plane. A vector-magnitude spectrum is the simpler orientation-free alternative; DADA computes it as a comparator (`dada.baselines`) |
 | Yurtman & Barshan (2017) | A per-window principal-axis (SVD) frame that makes accelerometer features independent of sensor orientation, up to the signs and handedness of the axes | The per-window principal frame | Applies it to the posturography metrics, and chooses the spectrum so that the sign and handedness of the axes do not matter |
 | Mooers (1973); Flamant et al. (2017) | For a two-dimensional signal u + iv, the one-sided spectrum is the total power plus a rotary term that changes sign under a reflection; the total power (the trace of the 2×2 spectral matrix) is invariant | The trace spectrum | — |
 
@@ -41,6 +43,7 @@ any rotation or reflection of the sensor, provided the window's principal axes a
 | mhealthtools (Snyder et al. 2020) | R | Features of mobile-sensor tasks, including a 30-s smartphone balance task; per-axis time and frequency features | Per-axis features of a standing task |
 | micromotion | Python | Quantity of motion of people trying to stand still, from motion capture, accelerometers, respiration belts and force plates; posturography measures on a two-dimensional centre-of-pressure or marker path | On position paths in fixed axes, not on raw acceleration |
 | Code accompanying Quijoux et al. (2021) | — | Centre-of-pressure posturography variables | Force plate only |
+| OpenBalance (Hofstätter et al. 2026) | Python | Standardised processing of centre-of-pressure data from several force-plate formats, sway-area metrics and an outlier excursion ratio | Force plate only |
 | GaitAndBalanceApp (Huang et al. 2019) | C# | Sway metrics from Kinect depth-camera trajectories | Depth camera only |
 
 We found no maintained package that computes the posturography metric family from raw triaxial
@@ -91,16 +94,25 @@ What DADA does not claim:
   meta-analysis. *Sci Rep* 16. doi:10.1038/s41598-026-63005-0.
 - Czech MD, Patel S (2019). GaitPy: an open-source Python package for gait analysis using an
   accelerometer on the lower back. *J Open Source Softw* 4(43):1778. doi:10.21105/joss.01778.
+- Ellsworth GJ, Klisch SM, Berg-Johansen B, Ocegueda E (2025). Validation of smartphones in arbitrary
+  positions against force plate standard for balance assessment. *Sensors* 25(9):2639.
+  doi:10.3390/s25092639.
 - Flamant J, Le Bihan N, Chainais P (2017). Spectral analysis of stationary random bivariate signals.
   *IEEE Trans Signal Process* 65(23):6135–6145. doi:10.1109/TSP.2017.2736494.
 - Hammad G, Reyt M, Beliy N, et al. (2021). pyActigraphy: open-source Python package for actigraphy
   data visualization and analysis. *PLoS Comput Biol* 17(10):e1009514.
   doi:10.1371/journal.pcbi.1009514.
+- Hofstätter O, Bochdansky T, Sabo A, Bäckström M (2026). OpenBalance: an interoperable computational
+  framework, progressive 8-stage protocol, and outlier metric for dynamic posturography: a technical
+  proof-of-concept. *Computers* 15(10):731. doi:10.3390/computers15100731.
 - Huang K, Ofek E, Gilad-Bachrach R (2019). *Measuring sway with markerless depth camera.* Microsoft
   Research Technical Report MSR-TR-2019-22. Code: <https://github.com/microsoft/GaitAndBalanceApp>.
 - Küderle A, Ullrich M, Roth N, et al. (2024). Gaitmap: an open ecosystem for IMU-based human gait
   analysis and algorithm benchmarking. *IEEE Open J Eng Med Biol* 5:163–172.
   doi:10.1109/OJEMB.2024.3356791.
+- Leová L, Sokol M, Čakrt O, et al. (2026). Assessment of postural instability using frequency analysis
+  of 3D movement data measured by an inertial measurement unit. *Acta Polytech* 66(5):587–595.
+  doi:10.14311/ap.2026.66.0587.
 - Mancini M, Salarian A, Carlson-Kuhta P, et al. (2012). ISway: a sensitive, valid and reliable
   measure of postural control. *J NeuroEng Rehabil* 9:59. doi:10.1186/1743-0003-9-59.
 - Meyer BM, Cohen JG, Donahue N, et al. (2023). Chest-based wearables and individualized

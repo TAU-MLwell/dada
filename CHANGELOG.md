@@ -41,6 +41,8 @@ and the project uses [semantic versioning](https://semver.org/).
 ### Changed
 - The repository moved to <https://github.com/TAU-MLwell/dada>, and its default branch is now `master`.
 - Authors: Yarin Udi, Jeffrey M. Hausdorff and Ran Gilad-Bachrach (`CITATION.cff`, with ORCID iDs).
+- `docs/related_work.md` adds OpenBalance (Hofstätter et al. 2026), Ellsworth et al. (2025) and
+  Leová et al. (2026).
 - The README gains CI, Python and licence badges. Its citation section now points to
   `docs/related_work.md` for the method references instead of repeating them.
 - The version number is defined once, in `dada.__version__`, and read from there at build time.
