@@ -28,27 +28,28 @@ axes (no recorded signal) has no defined plane or spectrum and returns NaN for e
 from __future__ import annotations
 
 from dataclasses import dataclass, fields, replace
+from typing import Any
 
 import numpy as np
 
 from dada.catalogue import COMPACT_FEATURE_NAMES, FEATURE_NAMES, feature_values
 from dada.components import (
-    ButterworthLowPass,
-    GravityHorizontalProjector,
-    PCAPlaneProjector,
     PlaneProjector,
     PublishedSpectralStatistics,
     SignalFilter,
     SpectralStatistics,
     SpectrumEstimator,
     SummedAxisSpectrum,
-    ZeroPhaseButterworthHighPass,
-    ZeroPhaseButterworthLowPass,
 )
-
-POSTUROGRAPHY_CUTOFF_HZ = 3.5  # standing-sway low-pass (Mancini et al. 2012; Huang et al. 2019)
-PRIMARY_CUTOFF_HZ = 10.0  # keeps gait harmonics at 30 Hz sampling
-POSTURE_HIGHPASS_HZ = 0.3
+from dada.presets import (
+    DEFAULT_PRESET,
+    LOW_FREQ_CUTOFF_HZ,
+    POSTURE_HIGHPASS_HZ,
+    POSTUROGRAPHY_CUTOFF_HZ,
+    PRIMARY_CUTOFF_HZ,
+    preset,
+)
+from dada.registry import construct, fields_spec, param
 
 # Scale of the 95% confidence ellipse: sqrt(chi2_2(0.95)) = 2.4477 (Huang et al. 2019).
 ELLIPSE_SCALE_95 = 2.4477
@@ -104,12 +105,25 @@ class ExtractorConfig:
     ``low_freq_cutoff_hz`` drops spectral bins below it before the spectral metrics are computed.
     """
 
-    projector: PlaneProjector
-    signal_filter: SignalFilter
-    spectrum: SpectrumEstimator
-    spectral_stats: SpectralStatistics
-    low_freq_cutoff_hz: float = 0.05
-    prefilter: SignalFilter | None = None  # applied to each raw axis before projection
+    projector: PlaneProjector = param(doc="the plane each window is projected onto")
+    signal_filter: SignalFilter = param(doc="the filter applied to each in-plane axis")
+    spectrum: SpectrumEstimator = param(doc="the estimate of the planar spectrum")
+    spectral_stats: SpectralStatistics = param(doc="the statistics of the spectrum")
+    low_freq_cutoff_hz: float = param(LOW_FREQ_CUTOFF_HZ, doc="spectral bins below this are dropped", unit="Hz", ge=0)
+    prefilter: SignalFilter | None = param(None, doc="a filter applied to each raw axis before projection")
+
+    @classmethod
+    def from_spec(cls, spec: dict[str, Any], *, path: str = "") -> ExtractorConfig:
+        """Build from a specification: a mapping of the fields, with components as their specifications.
+
+        Raises:
+            ConfigError: listing every problem found.
+        """
+        return construct(cls, spec, path=path, what="extraction")
+
+    def to_spec(self) -> dict[str, Any]:
+        """The specification of this configuration (see ``from_spec``)."""
+        return fields_spec(self)
 
 
 class SwayFeatureExtractor:
@@ -119,16 +133,18 @@ class SwayFeatureExtractor:
         self.config: ExtractorConfig = config if config is not None else self.posturography().config
 
     @classmethod
+    def from_preset(cls, name: str = DEFAULT_PRESET, /, **arguments: Any) -> SwayFeatureExtractor:
+        """The extractor of a named preset (``dada.presets.PRESETS``), with its arguments applied.
+
+        Raises:
+            ConfigError: for an unknown preset or argument, or an invalid value.
+        """
+        return cls(ExtractorConfig.from_spec(preset(name).spec_with(**arguments)))
+
+    @classmethod
     def posturography(cls, cutoff_hz: float = POSTUROGRAPHY_CUTOFF_HZ) -> SwayFeatureExtractor:
         """The default: PCA plane, causal 4th-order Butterworth low-pass at 3.5 Hz."""
-        return cls(
-            ExtractorConfig(
-                projector=PCAPlaneProjector(canonical_signs=True),
-                signal_filter=ButterworthLowPass(order=4, cutoff_hz=cutoff_hz),
-                spectrum=SummedAxisSpectrum(),
-                spectral_stats=PublishedSpectralStatistics(),
-            )
-        )
+        return cls.from_preset("posturography", cutoff_hz=cutoff_hz)
 
     @classmethod
     def variant(
@@ -148,23 +164,19 @@ class SwayFeatureExtractor:
     @classmethod
     def primary(cls, cutoff_hz: float = PRIMARY_CUTOFF_HZ) -> SwayFeatureExtractor:
         """PCA plane with a zero-phase low-pass (default 10 Hz) on raw input."""
-        return cls.variant(PCAPlaneProjector(), ZeroPhaseButterworthLowPass(order=4, cutoff_hz=cutoff_hz))
+        return cls.from_preset("primary", cutoff_hz=cutoff_hz)
 
     @classmethod
     def posture_removed(
         cls, highpass_hz: float = POSTURE_HIGHPASS_HZ, cutoff_hz: float = PRIMARY_CUTOFF_HZ
     ) -> SwayFeatureExtractor:
         """``primary`` with a zero-phase high-pass on each raw axis (removes slow orientation change)."""
-        return cls.variant(
-            PCAPlaneProjector(),
-            ZeroPhaseButterworthLowPass(order=4, cutoff_hz=cutoff_hz),
-            prefilter=ZeroPhaseButterworthHighPass(order=4, cutoff_hz=highpass_hz),
-        )
+        return cls.from_preset("posture_removed", highpass_hz=highpass_hz, cutoff_hz=cutoff_hz)
 
     @classmethod
     def gravity_horizontal(cls, cutoff_hz: float = POSTUROGRAPHY_CUTOFF_HZ) -> SwayFeatureExtractor:
         """Gravity-aligned horizontal plane with a zero-phase low-pass (default 3.5 Hz)."""
-        return cls.variant(GravityHorizontalProjector(), ZeroPhaseButterworthLowPass(order=4, cutoff_hz=cutoff_hz))
+        return cls.from_preset("gravity_horizontal", cutoff_hz=cutoff_hz)
 
     def with_prefilter(self, prefilter: SignalFilter | None) -> SwayFeatureExtractor:
         """The same pipeline with ``prefilter`` as its input stage (``None``: raw input)."""
