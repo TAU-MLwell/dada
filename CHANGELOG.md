@@ -41,6 +41,14 @@ and the project uses [semantic versioning](https://semver.org/).
 ### Changed
 - The repository moved to <https://github.com/TAU-MLwell/dada>, and its default branch is now `master`.
 - Authors: Yarin Udi, Jeffrey M. Hausdorff and Ran Gilad-Bachrach (`CITATION.cff`, with ORCID iDs).
+- Documentation: the README is reorganised around a quickstart, highlights and an index of the
+  documentation. The detailed usage moves to `docs/usage.md` (input, one or many recordings, parallel
+  runs, choosing windows) and the metric definitions and presets to `docs/metrics.md`. Their examples
+  run in the test suite, as the README's do.
+- `docs/related_work.md` is now `docs/background.md`: why DADA is needed (moved from the README), the
+  methods it builds on, related software and the references. It adds OpenBalance (Hofstätter et al.
+  2026), Ellsworth et al. (2025) and Leová et al. (2026). What DADA does not claim moves to
+  `docs/limitations.md`.
 - The README gains CI, Python and licence badges. Its citation section now points to
   `docs/related_work.md` for the method references instead of repeating them.
 - The version number is defined once, in `dada.__version__`, and read from there at build time.
