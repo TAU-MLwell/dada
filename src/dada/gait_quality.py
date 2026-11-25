@@ -116,14 +116,14 @@ class GaitQualityExtractor:
         n = x.size
         spec = np.abs(np.fft.rfft((x - x.mean()) * np.hanning(n), n=8 * n))
         freqs = np.fft.rfftfreq(8 * n, 1 / fs)
-        amps = []
+        harmonics = []
         for k in range(1, self.n_harmonics + 1):
             fk = k * stride_hz
             if fk >= fs / 2:
                 break
-            amps.append(spec[np.argmin(np.abs(freqs - fk))])
-        amps = np.asarray(amps)
-        even, odd = amps[1::2].sum(), amps[0::2].sum()
+            harmonics.append(spec[np.argmin(np.abs(freqs - fk))])
+        amps = np.asarray(harmonics, dtype=float)
+        even, odd = float(amps[1::2].sum()), float(amps[0::2].sum())
         if even_over_odd:
             return float(even / odd) if odd > 0 else np.nan
         return float(odd / even) if even > 0 else np.nan
