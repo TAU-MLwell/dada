@@ -7,7 +7,7 @@ name = "dada-features"
 dynamic = ["version"]  # from dada.__version__
 description = "Posturography-style sway metrics from raw triaxial accelerometry recorded in daily life"
 readme = "README.md"
-authors = [{ name = "Yarin Udi" }]
+authors = [{ name = "Yarin Udi" }, { name = "Jeffrey M. Hausdorff" }, { name = "Ran Gilad-Bachrach" }]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"

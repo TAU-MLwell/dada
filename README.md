@@ -1,5 +1,9 @@
 # DADA
 
+[![CI](https://github.com/TAU-MLwell/dada/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/TAU-MLwell/dada/actions/workflows/ci.yml)
+[![Python 3.11–3.14](https://img.shields.io/badge/python-3.11%E2%80%933.14-blue)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Posturography-style sway metrics from raw accelerometry recorded in daily life.**
 
 DADA takes a raw triaxial accelerometer recording, cuts it into windows (30 s by default) and
@@ -206,7 +210,8 @@ Per window, after projecting onto the window's principal plane and low-pass filt
   `DistributionAggregator().aggregate_features(windows, compact=True)` for 64 person-level
   features.
 - **Person-level columns:** for each metric, `{metric}_means` and `{metric}_stds`, then
-  `{metric}_percentile_{p}` for p = 5, 15, 50, 85, 95 and 99.
+  `{metric}_percentile_{p}` for p = 5, 15, 50, 85, 95 and 99. This distribution summary follows
+  Meyer et al. (2023).
 
 ## Presets
 
@@ -236,17 +241,10 @@ command-line interface are planned (see [docs/limitations.md](docs/limitations.m
 
 ## Citation
 
-If you use DADA, please cite the software ([CITATION.cff](CITATION.cff)) and the method papers it
-builds on:
-- Prieto TE et al. (1996), *IEEE Trans Biomed Eng* 43:956–966, doi:10.1109/10.532130.
-- Huang K, Ofek E, Gilad-Bachrach R (2019), *Measuring sway with markerless depth camera*,
-  Microsoft Research Technical Report.
-- Mancini M et al. (2012), *J NeuroEng Rehabil* 9:59, doi:10.1186/1743-0003-9-59.
-- Meyer BM et al. (2023), *IEEE Trans Neural Syst Rehabil Eng* 31:2132–2139,
-  doi:10.1109/TNSRE.2023.3267807 (the person-level distribution summary).
-
-References for every work cited in this README, and the full comparison with prior methods and
-software, are in [docs/related_work.md](docs/related_work.md).
+If you use DADA, please cite it. The details are in [CITATION.cff](CITATION.cff), and GitHub's
+"Cite this repository" button formats them. Please also cite the methods behind the metrics you
+report. [docs/related_work.md](docs/related_work.md) gives the full references for these and for every
+work cited in this README.
 
 ## Contributing and licence
 
