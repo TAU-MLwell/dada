@@ -5,6 +5,16 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Type information for users' type checkers (PEP 561 `py.typed`). mypy checks the package in CI.
+- Minimum dependency versions: NumPy 1.26, SciPy 1.11 and pandas 2.1. A CI job runs the tests with
+  exactly these versions. Python 3.14 is added to the test matrix.
+- A `parallel` extra (`threadpoolctl`), which keeps each worker process of a parallel extraction
+  single-threaded in BLAS.
+
+### Changed
+- The version number is defined once, in `dada.__version__`, and read from there at build time.
+
 ## [1.1.1] - 2026-11-25
 
 A bug-fix release, with example notebooks and documentation added since 1.1.0.

@@ -122,8 +122,8 @@ class SwayFeatures:
     @classmethod
     def empty(cls, window_seconds: float = np.nan) -> SwayFeatures:
         """All-NaN metrics, for a window without a defined plane or spectrum."""
-        n = len(FEATURE_NAMES)
-        return cls(*([np.nan] * n), window_seconds=window_seconds)
+        metrics = {f.name: np.nan for f in fields(cls) if f.name != "window_seconds"}
+        return cls(**metrics, window_seconds=window_seconds)
 
     def to_dict(self) -> dict[str, float]:
         """Return the 17 metrics keyed by ``FEATURE_NAMES``."""
@@ -164,7 +164,7 @@ class SwayFeatureExtractor:
     """Compute the 17 DADA metrics for one window of raw triaxial acceleration."""
 
     def __init__(self, config: ExtractorConfig | None = None) -> None:
-        self.config = config if config is not None else self.posturography().config
+        self.config: ExtractorConfig = config if config is not None else self.posturography().config
 
     @classmethod
     def posturography(cls, cutoff_hz: float = POSTUROGRAPHY_CUTOFF_HZ) -> SwayFeatureExtractor:
@@ -295,6 +295,6 @@ def _confidence_ellipse(x: np.ndarray, z: np.ndarray) -> tuple[float, float, flo
     if x.size < 2:
         return np.nan, np.nan, np.nan, np.nan
     eig = np.linalg.eigvalsh(np.cov(np.vstack([x, z])))
-    a = ELLIPSE_SCALE_95 * np.sqrt(max(float(eig.max()), 0.0))
-    b = ELLIPSE_SCALE_95 * np.sqrt(max(float(eig.min()), 0.0))
+    a = ELLIPSE_SCALE_95 * np.sqrt(max(float(np.max(eig)), 0.0))
+    b = ELLIPSE_SCALE_95 * np.sqrt(max(float(np.min(eig)), 0.0))
     return float(a), float(b), float(np.pi * a * b), float(np.pi / 2.0 * np.sqrt(2 * a * a + 2 * b * b))

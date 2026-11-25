@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dada-features"
-version = "1.1.1"
+dynamic = ["version"]  # from dada.__version__
 description = "Posturography-style sway metrics from raw triaxial accelerometry recorded in daily life"
 readme = "README.md"
 authors = [{ name = "Yarin Udi" }]
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.11"
-dependencies = ["numpy", "scipy", "pandas"]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.1"]  # minimums tested in CI
 keywords = ["accelerometry", "postural sway", "posturography", "wearable sensors", "free-living"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -21,7 +21,9 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Typing :: Typed",
 ]
 
 [project.urls]
@@ -31,11 +33,27 @@ Changelog = "https://github.com/yarinudi/dada/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest"]
-dev = ["pytest", "ruff", "nbmake", "nbstripout", "pre-commit"]
+dev = ["pytest", "ruff", "mypy", "pandas-stubs", "scipy-stubs", "nbmake", "nbstripout", "pre-commit"]
 examples = ["matplotlib>=3.7", "jupyterlab>=4"]
+parallel = ["threadpoolctl>=3"]  # keeps each worker process single-threaded in BLAS
+
+[tool.setuptools.dynamic]
+version = { attr = "dada.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+dada = ["py.typed"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/dada"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["threadpoolctl"]
+ignore_missing_imports = true
