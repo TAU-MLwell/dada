@@ -7,7 +7,7 @@ authors:
     given-names: Yarin
 version: 1.1.1
 license: MIT
-repository-code: "https://github.com/yarinudi/dada"
+repository-code: "https://github.com/TAU-MLwell/dada"
 keywords:
   - accelerometry
   - postural sway

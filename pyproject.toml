@@ -27,9 +27,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yarinudi/dada"
-Issues = "https://github.com/yarinudi/dada/issues"
-Changelog = "https://github.com/yarinudi/dada/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/TAU-MLwell/dada"
+Issues = "https://github.com/TAU-MLwell/dada/issues"
+Changelog = "https://github.com/TAU-MLwell/dada/blob/master/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest"]

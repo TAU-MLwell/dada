@@ -69,13 +69,13 @@ acceleration (g), not on centre-of-pressure displacement. Known limitations and 
 Python 3.11 or later. The dependencies are NumPy, SciPy and pandas.
 
 ```bash
-pip install "git+https://github.com/yarinudi/dada.git"
+pip install "git+https://github.com/TAU-MLwell/dada.git"
 ```
 
 For development (tests and linting):
 
 ```bash
-git clone https://github.com/yarinudi/dada.git
+git clone https://github.com/TAU-MLwell/dada.git
 cd dada
 pip install -e ".[dev]"
 pytest
