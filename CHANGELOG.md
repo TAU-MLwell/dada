@@ -43,8 +43,9 @@ and the project uses [semantic versioning](https://semver.org/).
 - `ActiGraphCsvLoader.id_pattern` now holds the pattern string, as given, instead of the compiled
   regular expression.
 - Documentation layout: `OPEN_ISSUES.md` is now `docs/limitations.md`, and the code of conduct is in
-  `.github/`. The repository root keeps the README, changelog, contributing guide, citation and
-  licence files.
+  `.github/`. `THIRD_PARTY_NOTICES.md` is removed: the README and `docs/related_work.md` credit
+  GaitAndBalanceApp, the reference implementation of Huang et al. (2019), which DADA cites. The
+  repository root keeps the README, changelog, contributing guide, citation and licence.
 
 ## [1.1.1] - 2026-11-25
 

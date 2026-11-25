@@ -9,7 +9,7 @@ description = "Posturography-style sway metrics from raw triaxial accelerometry 
 readme = "README.md"
 authors = [{ name = "Yarin Udi" }]
 license = "MIT"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.1"]  # minimums tested in CI
 keywords = ["accelerometry", "postural sway", "posturography", "wearable sensors", "free-living"]
