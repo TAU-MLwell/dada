@@ -252,4 +252,5 @@ software, are in [docs/related_work.md](docs/related_work.md).
 
 Contributions, bug reports and questions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 DADA is released under the MIT licence ([LICENSE](LICENSE)). Parts of the metric definitions were
-adapted from Microsoft's GaitAndBalanceApp (MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+adapted from [GaitAndBalanceApp](https://github.com/microsoft/GaitAndBalanceApp), the reference
+implementation of Huang et al. (2019).
