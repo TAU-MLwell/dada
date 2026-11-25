@@ -35,6 +35,10 @@ or real data.
   answer (a pure tone, a known covariance) and, where it applies, an orientation-invariance test.
 - Keep the public API stable: the feature names, the person-level column names and the preset
   names. If a change alters any computed value, say so in `CHANGELOG.md`.
+- **Numbers do not change by accident.** The CI job `v11-equivalence` runs the v1.1.0 release and
+  your branch on the example recordings and fails on any difference, down to the last bit (see
+  `tests/reference/v11_reference.py`). A pull request that changes a number on purpose must explain
+  why in `CHANGELOG.md`, and the maintainers update the reference.
 - The code style is checked by `ruff` (configuration in `ruff.toml`). Docstrings use the Google
   convention.
 - Tests and examples must not contain real participant data.

@@ -14,6 +14,10 @@ and the project uses [semantic versioning](https://semver.org/).
 - `docs/related_work.md`: what DADA takes from the methods it builds on, what it changes, and how it
   compares with other open-source packages. The README gains a "Why DADA" section, and its citation
   list adds Meyer et al. (2023), the source of the person-level distribution summary.
+- A reference test against the v1.1.0 release (`tests/reference/`). A CI job runs v1.1.0 and the
+  current code on the example recordings, with the default extractor and every preset, and requires
+  identical window tables, person rows and window counts. Every test run also checks the person
+  rows against values saved from the release.
 
 ## [1.1.0] - 2026-11-24
 
