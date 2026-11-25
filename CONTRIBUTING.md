@@ -20,7 +20,7 @@ git clone https://github.com/TAU-MLwell/dada.git
 cd dada
 pip install -e ".[dev,examples]"
 pre-commit install  # ruff, nbstripout and basic file checks on every commit
-pytest              # the full test suite, including the README examples
+pytest              # the full test suite, including the examples in the README and docs/
 mypy                # type check (configuration in pyproject.toml)
 pytest --nbmake examples   # the example notebooks, as CI runs them
 ```

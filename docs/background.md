@@ -1,11 +1,55 @@
-# How DADA relates to existing work
+# Background
 
-DADA does not introduce new sway metrics. It takes the metrics of posturography and makes them
-computable on raw accelerometer recordings from daily life, in a form that does not depend on how
-the sensor was worn. Why that is needed is set out in the README
-([Why DADA](../README.md#why-dada)). This page lists what DADA takes from earlier work, what it does
-differently, and how it relates to other open-source packages. It also holds the references for
-every work the README cites.
+Why DADA is needed, the methods it builds on, and how it relates to other open-source software.
+DADA introduces no new sway metrics: it makes the metrics of posturography computable on raw
+accelerometer recordings from daily life, in a form that does not depend on how the sensor was worn.
+This page also holds the references for every work cited in the README and the documentation.
+
+## Why DADA
+
+**The need.** Posturography quantifies balance with a well-established family of sway metrics
+(Prieto et al. 1996). They are measured on a force plate or, more recently, with a body-worn
+accelerometer during a short standing test (Mancini et al. 2012). Balance problems, however, play
+out in daily life:
+- in older adults, sway measured during a week of real-world standing predicted falls better than a
+  laboratory balance test (Albites-Sanabria et al. 2024);
+- in people with multiple sclerosis, free-living sway was more closely related to patient-reported
+  outcomes than sway in a prescribed standing task (Meyer et al., 2024 preprint).
+
+Wearable studies already record days of raw acceleration per person, so the data for daily-life
+posturography exist.
+
+**The gap.** What is missing is software that computes these metrics on those recordings.
+1. **No open implementation for accelerometry.** Open posturography code works on force-plate
+   centre-of-pressure (Quijoux et al. 2021) or camera trajectories (Huang et al. 2019). The open
+   wearable toolboxes cover gait, physical activity and sleep, and none computes the posturography
+   metrics. Reviews of wearable sway
+   measurement report substantial heterogeneity between studies and call for standardised
+   signal-processing pipelines (Bissenov et al. 2026; Prisco et al. 2026).
+2. **Laboratory assumptions do not hold in daily life.** A standing test assumes a known posture and
+   a sensor aligned with the body, or a calibration period, to define its frame. Daily-life studies
+   so far first find standing bouts with an activity classifier of their own (Meyer et al. 2024;
+   Albites-Sanabria et al. 2024), and the device's orientation on the body is not controlled.
+3. **Recordings, not tests.** A test gives one trace. A daily-life recording gives thousands of
+   windows per person, which have to be cut, selected and summarised per person, for whole cohorts.
+
+**What DADA provides**, one point per gap:
+1. **An open, tested implementation.** It computes 17 posturography metrics on acceleration, with
+   definitions that follow the published ones and any differences documented. It introduces no new
+   metrics.
+2. **No calibration and no assumed posture.** Each window is analysed in its own principal plane,
+   and the planar spectrum is the sum of the per-axis spectra. Every metric, spectral ones included,
+   is therefore unchanged when the sensor is mounted rotated or flipped (tested on random 3-D
+   rotations and reflections).
+3. **Whole recordings, from file to cohort table.** Windowing, window selection, person-level
+   distribution summaries and parallel processing. Which windows to analyse is a study's choice, so
+   the selectors are interchangeable: all windows, windows with any movement, a movement-intensity
+   threshold, gait windows, or your own.
+
+Every processing choice is an interchangeable class: the plane, the filter, the spectrum, the window
+selection and the person-level summary. Named presets cover common conventions. A study can
+therefore state exactly how its metrics were computed, and others can reproduce them or compare
+conventions on the same data.
 
 ## Methods DADA builds on
 
@@ -50,31 +94,6 @@ We found no maintained package that computes the posturography metric family fro
 accelerometer recordings. This is the gap DADA fills. The search (November 2026) covered PyPI,
 GitHub, the Journal of Open Source Software and the literature; if we missed a package, please open
 an issue.
-
-## What DADA adds, and what it does not claim
-
-What DADA adds:
-- **No calibration and no assumed posture.** Every metric is computed in each window's own frame
-  and is invariant to how the sensor is mounted (see above).
-- **Whole recordings, not single tests.** It goes from a device file to one row per person: loading,
-  windowing, window selection, 17 metrics per window, person-level distribution summaries, and
-  parallel processing for cohorts.
-- **Explicit, interchangeable choices.** The plane, the filter, the spectrum, the window selection
-  and the person-level summary are separate classes. Named presets cover common conventions
-  (`posturography`, `gravity_horizontal`, `primary`, `posture_removed`), so the same data can be
-  analysed under each.
-- **Tested.** Known-answer tests of the spectral statistics, invariance tests, and the example
-  notebooks run in continuous integration.
-
-What DADA does not claim:
-- DADA computes features. It does not classify activities, and it makes no claim that a metric
-  measures balance or any clinical construct outside the setting in which that metric was
-  validated.
-- In daily life a window may contain posture changes, walking or other movement. Meyer et al. (2024)
-  found that sway metrics from all free-living standing bouts did not identify fallers until a
-  further, person-specific selection of the bouts, so the choice of windows matters. DADA leaves it to the user and reports how many windows each step
-  kept.
-- Known limitations are listed in [limitations.md](limitations.md).
 
 ## References
 

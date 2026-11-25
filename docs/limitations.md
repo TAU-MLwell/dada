@@ -1,7 +1,20 @@
 # Limitations and planned work
 
-What the current release reads, its known limitations, and what is planned. Planned items will be
-tracked as GitHub issues. Contributions are welcome; see [CONTRIBUTING.md](../CONTRIBUTING.md).
+What DADA does not claim, what the current release reads, its known limitations, and what is
+planned. Planned items will be tracked as GitHub issues. Contributions are welcome; see
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## What DADA does not claim
+
+- DADA computes features. It does not classify activities, and it makes no claim that a metric
+  measures balance or any clinical construct outside the setting in which that metric was
+  validated.
+- The metrics are computed on acceleration (in g), not on centre-of-pressure displacement.
+- In daily life a window may contain posture changes, walking or other movement. Meyer et al. (2024)
+  found that sway metrics from all free-living standing bouts did not identify fallers until a
+  further, person-specific selection of the bouts, so the choice of windows matters. DADA leaves it
+  to the user and reports how many windows each step kept (see the
+  [usage guide](usage.md#choosing-windows); references in [background.md](background.md#references)).
 
 ## Input formats
 
