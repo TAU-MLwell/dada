@@ -32,7 +32,7 @@ from dada.windows import (
     WindowSelector,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 __all__ = [
     "COMPACT_FEATURE_NAMES",
