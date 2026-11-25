@@ -32,7 +32,6 @@ and the project uses [semantic versioning](https://semver.org/).
   axis-dependent features do change under an in-plane rotation. They also check each unit by
   scaling the acceleration. `feature_names()` resolves a selection (`"all"`, `"compact"` or a list of
   names) and suggests the closest name for a typo.
-
 - Presets as data (`dada.presets.PRESETS`). Each of the four presets is one specification, which the
   class methods (`posturography()`, `primary()`, `posture_removed()`, `gravity_horizontal()`) and the
   new `SwayFeatureExtractor.from_preset(name, **arguments)` both build from, with unchanged results.
@@ -43,6 +42,9 @@ and the project uses [semantic versioning](https://semver.org/).
 - The version number is defined once, in `dada.__version__`, and read from there at build time.
 - `ActiGraphCsvLoader.id_pattern` now holds the pattern string, as given, instead of the compiled
   regular expression.
+- Documentation layout: `OPEN_ISSUES.md` is now `docs/limitations.md`, and the code of conduct is in
+  `.github/`. The repository root keeps the README, changelog, contributing guide, citation and
+  licence files.
 
 ## [1.1.1] - 2026-11-25
 

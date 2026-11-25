@@ -53,8 +53,8 @@ point in the stage's group, e.g. `[project.entry-points."dada.filters"]`; see `d
 
 **Adding an input format.** Subclass `dada.io.RecordingLoader` and return a `dada.io.Recording`: an
 (N, 3) array in g, the sampling rate in Hz, a participant ID, and an optional wall-clock start. Add a
-test that writes a small synthetic file in that format. See `OPEN_ISSUES.md` for the formats
-requested so far.
+test that writes a small synthetic file in that format. See [docs/limitations.md](docs/limitations.md) for the
+formats requested so far.
 
 ## Use of AI tools
 
@@ -64,4 +64,4 @@ decisions. Contributors who use such tools should say so in their pull request.
 
 ## Code of conduct
 
-This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
+This project follows the [Contributor Covenant](.github/CODE_OF_CONDUCT.md).

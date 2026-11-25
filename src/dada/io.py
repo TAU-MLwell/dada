@@ -4,7 +4,7 @@
 rate, a participant ID and, if known, the wall-clock start. ``RecordingLoader`` is the interface for
 a file format. One format is implemented: ``ActiGraphCsvLoader``, the ActiGraph raw-data CSV export
 (optionally gzipped) with X, Y and Z in g. Other formats can be added as further ``RecordingLoader``
-subclasses (see ``OPEN_ISSUES.md``).
+subclasses (see ``docs/limitations.md``).
 """
 
 from __future__ import annotations
