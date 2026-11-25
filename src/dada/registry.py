@@ -40,6 +40,7 @@ from __future__ import annotations
 import dataclasses
 import difflib
 import inspect
+import numbers
 import types
 import typing
 import warnings
@@ -54,6 +55,7 @@ from dada.errors import ConfigError, ConfigIssue, UnknownComponentError
 T = TypeVar("T", bound="Component")
 C = TypeVar("C", bound=type)
 S = TypeVar("S", bound="type[Component]")
+D = TypeVar("D")
 
 Spec = str | Mapping[str, Any]
 
@@ -132,6 +134,9 @@ class ParamInfo:
         return self.default is MISSING
 
 
+_PARAMS: dict[type, tuple[ParamInfo, ...]] = {}  # resolving type hints is slow; a class's parameters do not change
+
+
 def params_of(cls: type) -> tuple[ParamInfo, ...]:
     """The parameters of a component class, in constructor order.
 
@@ -139,6 +144,13 @@ def params_of(cls: type) -> tuple[ParamInfo, ...]:
     may instead be a plain class whose ``__init__`` takes annotated parameters and stores each one
     under the same attribute name.
     """
+    cached = _PARAMS.get(cls)
+    if cached is None:
+        cached = _PARAMS[cls] = _params_of(cls)
+    return cached
+
+
+def _params_of(cls: type) -> tuple[ParamInfo, ...]:
     hints = typing.get_type_hints(cls)
     if dataclasses.is_dataclass(cls):
         out = []
@@ -204,10 +216,7 @@ class Component(ABC):
     def to_spec(self) -> dict[str, Any]:
         """The specification of this component: ``{"type": name, parameter: value, ...}``."""
         cls = type(self)
-        spec: dict[str, Any] = {"type": cls._registry.name_of(cls)}
-        for p in params_of(cls):
-            spec[p.name] = _plain(getattr(self, p.name))
-        return spec
+        return {"type": cls._registry.name_of(cls), **fields_spec(self)}
 
     def check_fs(self, fs: float) -> str | None:
         """Why this component cannot run at sampling rate ``fs``, or ``None`` if it can."""
@@ -284,7 +293,7 @@ class Registry(Generic[T]):
         self._builtins: dict[str, type[T]] = {}
         self._aliases: dict[str, str] = {}
         self._plugins: dict[str, type[T]] = {}
-        self._warned: set[str] = set()
+        self._warned: set[str] = set()  # built-in names checked for a plugin of the same name
 
     def __repr__(self) -> str:
         return f"Registry({self.kind!r}, {self.base.__name__}, {self.group!r})"
@@ -409,57 +418,99 @@ class Registry(Generic[T]):
             issues.extend(dataclasses.replace(i, path=_join(path, "type")) for i in error.issues)
             return None
 
-        before = len(issues)
-        infos = {p.name: p for p in params_of(cls)}
-        for key in params:
-            if key not in infos:
-                close = difflib.get_close_matches(str(key), list(infos), n=1)
-                issues.append(
-                    ConfigIssue(
-                        _join(path, str(key)),
-                        f"unknown parameter of {name}",
-                        tuple(infos) or ("none",),
-                        close[0] if close else None,
-                    )
-                )
-        kwargs: dict[str, Any] = {}
-        for p in infos.values():
-            where = _join(path, p.name)
-            if p.name not in params:
-                if p.required:
-                    issues.append(ConfigIssue(where, f"{name} needs this parameter ({p.doc})"))
-                continue
-            try:
-                value = _coerce(params[p.name], p.annotation, where, issues)
-            except _InvalidValueError as bad:
-                issues.append(ConfigIssue(where, str(bad), bad.allowed))
-                continue
-            if p.check is not None and (problem := p.check.violation(value)):
-                issues.append(ConfigIssue(where, problem))
-                continue
-            kwargs[p.name] = value
-        if len(issues) > before:
-            return None
-        try:
-            return cls(**kwargs)
-        except (TypeError, ValueError) as error:
-            issues.append(ConfigIssue(path, f"{name}: {error}"))
-            return None
+        return _construct(cls, name, params, path, issues)
 
     def _entry_points(self) -> list[EntryPoint]:
         return list(entry_points(group=self.group))
 
     def _warn_if_shadowed(self, name: str) -> None:
+        # Checked once per name: scanning the installed packages takes milliseconds, and an extractor
+        # built in a loop looks its components up every time.
         if name in self._warned:
             return
+        self._warned.add(name)
         for ep in self._entry_points():
             if ep.name == name:
-                self._warned.add(name)
                 warnings.warn(
                     f"plugin {_distribution(ep)} also provides {self.kind} {name!r}; DADA's built-in one is used",
                     stacklevel=4,
                 )
                 return
+
+
+def construct(cls: type[D], params: Mapping[str, Any], *, path: str = "", what: str | None = None) -> D:
+    """Build a dataclass (or a plain class with annotated parameters) from a mapping of its parameters.
+
+    The same checks as a component specification, for a structure that is not a registered
+    component, such as ``ExtractorConfig``: unknown and missing names, types, ranges and nested
+    components.
+
+    Args:
+        cls: The class to build.
+        params: Its parameters, by name.
+        path: The dotted path of the mapping, for messages.
+        what: How messages name the class; default its class name.
+
+    Raises:
+        ConfigError: listing every problem found.
+    """
+    if not isinstance(params, Mapping):
+        raise ConfigError(
+            [ConfigIssue(path, f"expected a mapping of {what or cls.__name__} parameters, got {params!r}")]
+        )
+    issues: list[ConfigIssue] = []
+    obj = _construct(cls, what or cls.__name__, params, path, issues)
+    if issues or obj is None:
+        raise ConfigError(issues)
+    return obj
+
+
+def _construct(cls: type[D], name: str, params: Mapping[str, Any], path: str, issues: list[ConfigIssue]) -> D | None:
+    before = len(issues)
+    infos = {p.name: p for p in params_of(cls)}
+    for key in params:
+        if key not in infos:
+            close = difflib.get_close_matches(str(key), list(infos), n=1)
+            issues.append(
+                ConfigIssue(
+                    _join(path, str(key)),
+                    f"unknown parameter of {name}",
+                    tuple(infos) or ("none",),
+                    close[0] if close else None,
+                )
+            )
+    kwargs: dict[str, Any] = {}
+    for p in infos.values():
+        where = _join(path, p.name)
+        if p.name not in params:
+            if p.required:
+                issues.append(
+                    ConfigIssue(
+                        where, f"{name} needs this parameter ({p.doc})" if p.doc else f"{name} needs this parameter"
+                    )
+                )
+            continue
+        try:
+            value = _coerce(params[p.name], p.annotation, where, issues)
+        except _InvalidValueError as bad:
+            issues.append(ConfigIssue(where, str(bad), bad.allowed))
+            continue
+        if p.check is not None and (problem := p.check.violation(value)):
+            issues.append(ConfigIssue(where, problem))
+            continue
+        kwargs[p.name] = value
+    if len(issues) > before:
+        return None
+    try:
+        return cls(**kwargs)
+    except (TypeError, ValueError) as error:
+        issues.append(ConfigIssue(path, f"{name}: {error}"))
+        return None
+
+
+def fields_spec(obj: Any) -> dict[str, Any]:
+    """The parameters of a dataclass instance as plain data (components as their specifications)."""
+    return {p.name: _plain(getattr(obj, p.name)) for p in params_of(type(obj))}
 
 
 class _InvalidValueError(Exception):
@@ -500,11 +551,11 @@ def _coerce(value: Any, annotation: Any, path: str, issues: list[ConfigIssue]) -
             return value
         raise _InvalidValueError(f"must be true or false, got {value!r}")
     if annotation is int:
-        if isinstance(value, int) and not isinstance(value, bool):
-            return value
+        if isinstance(value, numbers.Integral) and not isinstance(value, bool):
+            return int(value)
         raise _InvalidValueError(f"must be an integer, got {value!r}")
     if annotation is float:
-        if isinstance(value, int | float) and not isinstance(value, bool):
+        if isinstance(value, numbers.Real) and not isinstance(value, bool):
             return float(value)
         raise _InvalidValueError(f"must be a number, got {value!r}")
     if annotation is str:

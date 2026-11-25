@@ -33,6 +33,12 @@ and the project uses [semantic versioning](https://semver.org/).
   scaling the acceleration. `feature_names()` resolves a selection (`"all"`, `"compact"` or a list of
   names) and suggests the closest name for a typo.
 
+- Presets as data (`dada.presets.PRESETS`). Each of the four presets is one specification, which the
+  class methods (`posturography()`, `primary()`, `posture_removed()`, `gravity_horizontal()`) and the
+  new `SwayFeatureExtractor.from_preset(name, **arguments)` both build from, with unchanged results.
+  `ExtractorConfig.from_spec()` and `to_spec()` convert a configuration to and from plain data, with
+  the same checks as the components.
+
 ### Changed
 - The version number is defined once, in `dada.__version__`, and read from there at build time.
 - `ActiGraphCsvLoader.id_pattern` now holds the pattern string, as given, instead of the compiled
