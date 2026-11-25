@@ -5,6 +5,10 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-11-25
+
+A bug-fix release, with example notebooks and documentation added since 1.1.0.
+
 ### Added
 - `examples/`: two notebooks (`01_quickstart`, `02_many_recordings`) with figures, four synthetic
   ActiGraph-format recordings and the script that generates them. CI runs the notebooks.
