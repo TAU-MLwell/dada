@@ -13,7 +13,7 @@ Every pull request runs them from top to bottom in CI.
 ## Running them
 
 ```bash
-git clone https://github.com/yarinudi/dada.git
+git clone https://github.com/TAU-MLwell/dada.git
 cd dada
 pip install -e ".[examples]"   # DADA plus matplotlib and JupyterLab
 jupyter lab examples/

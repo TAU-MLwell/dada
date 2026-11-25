@@ -5,9 +5,19 @@ type: software
 authors:
   - family-names: Udi
     given-names: Yarin
+    affiliation: Tel Aviv University
+    orcid: "https://orcid.org/0009-0006-6048-2912"
+  - family-names: Hausdorff
+    given-names: Jeffrey M.
+    affiliation: "Center for the Study of Movement, Cognition, and Mobility, Neurological Institute, Tel Aviv Sourasky University Medical Center—Ichilov, Tel Aviv, Israel"
+    orcid: "https://orcid.org/0000-0002-1608-0776"
+  - family-names: Gilad-Bachrach
+    given-names: Ran
+    affiliation: Tel Aviv University
+    orcid: "https://orcid.org/0000-0002-4001-8307"
 version: 1.1.1
 license: MIT
-repository-code: "https://github.com/yarinudi/dada"
+repository-code: "https://github.com/TAU-MLwell/dada"
 keywords:
   - accelerometry
   - postural sway

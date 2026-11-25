@@ -39,6 +39,10 @@ and the project uses [semantic versioning](https://semver.org/).
   the same checks as the components.
 
 ### Changed
+- The repository moved to <https://github.com/TAU-MLwell/dada>, and its default branch is now `master`.
+- Authors: Yarin Udi, Jeffrey M. Hausdorff and Ran Gilad-Bachrach (`CITATION.cff`, with ORCID iDs).
+- The README gains CI, Python and licence badges. Its citation section now points to
+  `docs/related_work.md` for the method references instead of repeating them.
 - The version number is defined once, in `dada.__version__`, and read from there at build time.
 - `ActiGraphCsvLoader.id_pattern` now holds the pattern string, as given, instead of the compiled
   regular expression.

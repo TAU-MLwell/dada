@@ -16,7 +16,7 @@ Questions about usage are welcome as issues too.
 ## Development setup
 
 ```bash
-git clone https://github.com/yarinudi/dada.git
+git clone https://github.com/TAU-MLwell/dada.git
 cd dada
 pip install -e ".[dev,examples]"
 pre-commit install  # ruff, nbstripout and basic file checks on every commit
