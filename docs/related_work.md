@@ -2,8 +2,10 @@
 
 DADA does not introduce new sway metrics. It takes the metrics of posturography and makes them
 computable on raw accelerometer recordings from daily life, in a form that does not depend on how
-the sensor was worn. This page lists what DADA takes from earlier work, what it does differently,
-and how it relates to other open-source packages.
+the sensor was worn. Why that is needed is set out in the README
+([Why DADA](../README.md#why-dada)). This page lists what DADA takes from earlier work, what it does
+differently, and how it relates to other open-source packages. It also holds the references for
+every work the README cites.
 
 ## Methods DADA builds on
 
@@ -66,8 +68,8 @@ What DADA does not claim:
   measures balance or any clinical construct outside the setting in which that metric was
   validated.
 - In daily life a window may contain posture changes, walking or other movement. Meyer et al. (2024)
-  found that free-living sway metrics were informative only after the data were selected, so the
-  choice of windows matters. DADA leaves it to the user and reports how many windows each step
+  found that sway metrics from all free-living standing bouts did not identify fallers until a
+  further, person-specific selection of the bouts, so the choice of windows matters. DADA leaves it to the user and reports how many windows each step
   kept.
 - Known limitations are listed in [OPEN_ISSUES.md](../OPEN_ISSUES.md).
 
@@ -84,6 +86,9 @@ What DADA does not claim:
   doi:10.1109/TBME.2023.3326306.
 - Barandas M, Folgado D, Fernandes L, et al. (2020). TSFEL: Time Series Feature Extraction Library.
   *SoftwareX* 11:100456. doi:10.1016/j.softx.2020.100456.
+- Bissenov A, Zhubi E, Czibere R, et al. (2026). Concurrent validity of wearable inertial sensors for
+  postural sway assessment during quiet standing compared with force plates: a systematic review and
+  meta-analysis. *Sci Rep* 16. doi:10.1038/s41598-026-63005-0.
 - Czech MD, Patel S (2019). GaitPy: an open-source Python package for gait analysis using an
   accelerometer on the lower back. *J Open Source Softw* 4(43):1778. doi:10.21105/joss.01778.
 - Flamant J, Le Bihan N, Chainais P (2017). Spectral analysis of stationary random bivariate signals.
@@ -104,17 +109,22 @@ What DADA does not claim:
 - Meyer BM, Cohen JG, DePetrillo P, et al. (2024). Assessing free-living postural sway in persons
   with multiple sclerosis. *IEEE Trans Neural Syst Rehabil Eng* 32:967–973.
   doi:10.1109/TNSRE.2024.3366903.
+- Meyer BM, Agarwal N, Machado Gamboa K, et al. (2024). Beyond prescribed activities: examining
+  passive postural sway and gait data in patients with multiple sclerosis. *medRxiv* (preprint).
+  doi:10.1101/2024.11.05.24316692.
 - micromotion: <https://github.com/fourMs/micromotion>, doi:10.5281/zenodo.21953120.
-- mobgap: <https://github.com/mobilise-d/mobgap>.
 - Migueles JH, Rowlands AV, Huber F, Sabia S, van Hees VT (2019). GGIR: a research community-driven
   open source R package for generating physical activity and sleep outcomes from multi-day raw
   accelerometer data. *J Meas Phys Behav* 2(3):188–196. doi:10.1123/jmpb.2018-0063.
+- mobgap: <https://github.com/mobilise-d/mobgap>.
 - Mooers CNK (1973). A technique for the cross spectrum analysis of pairs of complex-valued time
   series, with emphasis on properties of polarized components and rotational invariants. *Deep-Sea
   Res* 20(12):1129–1141. doi:10.1016/0011-7471(73)90027-2.
 - Prieto TE, Myklebust JB, Hoffmann RG, Lovett EG, Myklebust BM (1996). Measures of postural
   steadiness: differences between healthy young and elderly adults. *IEEE Trans Biomed Eng*
   43(9):956–966. doi:10.1109/10.532130.
+- Prisco G, Pisani N, Romano M, et al. (2026). Validity of wearable inertial sensors for postural sway
+  analysis: a systematic review. *Diagnostics* 16:2101. doi:10.3390/diagnostics16132101.
 - Quijoux F, Nicolaï A, Chairi I, et al. (2021). A review of center of pressure (COP) variables to
   quantify standing balance in elderly people: algorithms and open-access code. *Physiol Rep*
   9:e15067. doi:10.14814/phy2.15067.
