@@ -24,6 +24,14 @@ and the project uses [semantic versioning](https://semver.org/).
   without changes to DADA.
 - `RecordingLoader.participant_id()` (the file-name prefix by default) and
   `RecordingLoader.suffixes`.
+- A feature catalogue (`dada.catalogue.FEATURES`). For every per-window feature it gives the
+  definition, unit, family (amplitude, frequency, shape or covariance), the orientation changes that
+  leave it unchanged, and the published definitions it follows. `FEATURE_NAMES`,
+  `COMPACT_FEATURE_NAMES`, `SwayFeatures.to_dict()` and `SwayFeatures.compact()` are now derived from
+  it, with unchanged names and values. Tests check each invariance claim, including that the
+  axis-dependent features do change under an in-plane rotation. They also check each unit by
+  scaling the acceleration. `feature_names()` resolves a selection (`"all"`, `"compact"` or a list of
+  names) and suggests the closest name for a typo.
 
 ### Changed
 - The version number is defined once, in `dada.__version__`, and read from there at build time.

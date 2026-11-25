@@ -31,6 +31,7 @@ from dataclasses import dataclass, fields, replace
 
 import numpy as np
 
+from dada.catalogue import COMPACT_FEATURE_NAMES, FEATURE_NAMES, feature_values
 from dada.components import (
     ButterworthLowPass,
     GravityHorizontalProjector,
@@ -52,48 +53,10 @@ POSTURE_HIGHPASS_HZ = 0.3
 # Scale of the 95% confidence ellipse: sqrt(chi2_2(0.95)) = 2.4477 (Huang et al. 2019).
 ELLIPSE_SCALE_95 = 2.4477
 
-# Output keys, in order; these are the stems of the person-level column names (``dada.aggregate``).
-FEATURE_NAMES: tuple[str, ...] = (
-    "MedianX_MAD",
-    "MedianZ_MAD",
-    "MedianDistance",
-    "RMS",
-    "Path",
-    "Area",
-    "RangeA",
-    "RangeB",
-    "MedianFrequency",
-    "PWR",
-    "F50",
-    "F95",
-    "CentroidFrequency",
-    "FrequencyDispersion",
-    "ExplainedVar_PC1",
-    "ExplainedVar_PC2",
-    "ExplainedVar_PC3",
-)
-
-# Non-redundant subset. Dropped, with the identity that makes each derivable (per window):
-#   RangeA, RangeB, Area      <- RMS and Anisotropy  (RMS^2 = (N-1)/N (lambda1 + lambda2))
-#   PWR                       ~= RMS^2               (Parseval, above the low-frequency cutoff)
-#   MedianFrequency           ~ PathRate / RMS
-#   MedianDistance, MAD X/Z   robust variants of RMS; MAD X/Z also not in-plane invariant
-#   ExplainedVar_PC1..3       -> RMS (in-plane share) and OutOfPlaneShare
-COMPACT_FEATURE_NAMES: tuple[str, ...] = (
-    "RMS",  # amplitude, g
-    "PathRate",  # Path / T: mean rate of change of planar acceleration, g/s
-    "Anisotropy",  # RangeB / RangeA = sqrt(lambda2 / lambda1) of the filtered plane, in [0, 1]
-    "OutOfPlaneShare",  # lambda3 / (lambda1 + lambda2 + lambda3) of the raw window, in [0, 1/3]
-    "F50",
-    "F95",
-    "CentroidFrequency",
-    "FrequencyDispersion",
-)
-
 
 @dataclass(frozen=True)
 class SwayFeatures:
-    """The 17 per-window metrics (units in the comments). ``to_dict`` uses ``FEATURE_NAMES``.
+    """The 17 per-window metrics. ``dada.catalogue.FEATURES`` defines each one, with its unit.
 
     ``median_frequency`` is the path / (duration x ellipse "circumference") ratio of Huang et al.
     (2019), not the median of the spectrum. ``explained_var_pc1..3`` are the eigenvalues (g^2) of
@@ -127,22 +90,11 @@ class SwayFeatures:
 
     def to_dict(self) -> dict[str, float]:
         """Return the 17 metrics keyed by ``FEATURE_NAMES``."""
-        metric_fields = [f.name for f in fields(self)][: len(FEATURE_NAMES)]
-        return {name: getattr(self, f) for name, f in zip(FEATURE_NAMES, metric_fields, strict=True)}
+        return feature_values(self, FEATURE_NAMES)
 
     def compact(self) -> dict[str, float]:
         """Return the 8 non-redundant metrics keyed by ``COMPACT_FEATURE_NAMES``."""
-        total = self.explained_var_pc1 + self.explained_var_pc2 + self.explained_var_pc3
-        return {
-            "RMS": self.rms,
-            "PathRate": self.path / self.window_seconds if self.window_seconds > 0 else np.nan,
-            "Anisotropy": self.range_b / self.range_a if self.range_a > 0 else np.nan,
-            "OutOfPlaneShare": self.explained_var_pc3 / total if total > 0 else np.nan,
-            "F50": self.f50,
-            "F95": self.f95,
-            "CentroidFrequency": self.centroid_frequency,
-            "FrequencyDispersion": self.frequency_dispersion,
-        }
+        return feature_values(self, COMPACT_FEATURE_NAMES)
 
 
 @dataclass(frozen=True)
