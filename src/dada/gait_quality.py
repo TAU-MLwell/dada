@@ -67,7 +67,7 @@ class GaitQualityExtractor:
     def gravity_frame(window: np.ndarray) -> np.ndarray:
         """(N, 3) dynamic acceleration in [vertical, AP, ML] coordinates."""
         w = np.asarray(window, float)
-        x = w.T if w.shape[0] == 3 else w
+        x = np.asfortranarray(w.T if w.shape[0] == 3 else w)  # results independent of memory order
         g = x.mean(axis=0)
         up = g / np.linalg.norm(g)
         dyn = x - g
