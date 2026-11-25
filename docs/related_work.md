@@ -71,7 +71,7 @@ What DADA does not claim:
   found that sway metrics from all free-living standing bouts did not identify fallers until a
   further, person-specific selection of the bouts, so the choice of windows matters. DADA leaves it to the user and reports how many windows each step
   kept.
-- Known limitations are listed in [OPEN_ISSUES.md](../OPEN_ISSUES.md).
+- Known limitations are listed in [limitations.md](limitations.md).
 
 ## References
 

@@ -62,7 +62,7 @@ what it changes, and how it compares with other open-source packages.
 
 DADA computes features only. It makes no clinical claims, and the metrics are computed on
 acceleration (g), not on centre-of-pressure displacement. Known limitations and planned work are in
-[OPEN_ISSUES.md](OPEN_ISSUES.md).
+[docs/limitations.md](docs/limitations.md).
 
 ## Installation
 
@@ -94,7 +94,7 @@ preamble followed by X, Y and Z in g, with or without a column-header row, and n
 - The participant ID is the file-name prefix before the first `_` or `.`, or set it with
   `id_pattern`.
 
-Other formats can be added as a `RecordingLoader` subclass; see [OPEN_ISSUES.md](OPEN_ISSUES.md).
+Other formats can be added as a `RecordingLoader` subclass; see [docs/limitations.md](docs/limitations.md).
 Data already in memory can be wrapped directly as `Recording(participant, acc, fs)`, with `acc` an
 (N, 3) array in g.
 
@@ -232,7 +232,7 @@ Each stage is an abstract base class in `dada.components`: `PlaneProjector`, `Si
 `ExtractorConfig`. The same holds for window selection (`dada.windows.WindowSelector`:
 `AllWindowsSelector`, `AnyMovementSelector`, `StdThresholdSelector`, `GaitWindowSelector`) and the
 person-level summary (`dada.aggregate.WindowAggregator`). A YAML configuration file and a
-command-line interface are planned (see [OPEN_ISSUES.md](OPEN_ISSUES.md)).
+command-line interface are planned (see [docs/limitations.md](docs/limitations.md)).
 
 ## Citation
 

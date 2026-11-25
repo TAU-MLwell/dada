@@ -1,7 +1,7 @@
-# Open issues and planned work
+# Limitations and planned work
 
-Known limitations of the current release, and what is planned. Each item will also be tracked as a
-GitHub issue. Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+What the current release reads, its known limitations, and what is planned. Planned items will be
+tracked as GitHub issues. Contributions are welcome; see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Input formats
 
@@ -12,10 +12,12 @@ timestamp column (`dada.io.ActiGraphCsvLoader`).
 Other formats will be added through pull requests when a user needs them. Candidates are ActiGraph
 `.gt3x`, Axivity `.cwa`, GENEActiv `.bin`, and generic CSV or Parquet with a timestamp column or
 other units. A new format is a `dada.io.RecordingLoader` subclass that returns a `Recording`: an
-(N, 3) array in g, the sampling rate, a participant ID and an optional start time. Data already in
-memory can be wrapped as a `Recording` directly.
+(N, 3) array in g, the sampling rate, a participant ID and an optional start time. It can live in
+DADA or in another package, through the `dada.loaders` entry point (see
+[CONTRIBUTING.md](../CONTRIBUTING.md)). Data already in memory can be wrapped as a `Recording`
+directly.
 
-## Configuration and command line (planned for v1.2)
+## Configuration and command line (planned for 1.2)
 
 - A YAML configuration file that sets every stage: input, preprocessing, window selection, plane,
   filter, spectrum, spectral statistics, features and person-level summary.
