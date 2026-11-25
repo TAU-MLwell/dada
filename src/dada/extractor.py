@@ -268,11 +268,17 @@ class SwayFeatureExtractor:
 
 
 def _as_samples_by_axes(window: np.ndarray) -> np.ndarray:
-    """Return the window as a float (N, 3) array; (3, N) input is transposed."""
+    """Return the window as a float (N, 3) array in axis-major (Fortran) memory order.
+
+    (3, N) input is transposed. The fixed memory order makes every metric independent of how the
+    caller laid out the window: NumPy sums in a different order for a C-ordered and a Fortran-ordered
+    array, which changes the last bits of a covariance or a projection. It is the order of a
+    window cut from a recording loaded by ``ActiGraphCsvLoader``, so those results are unchanged.
+    """
     w = np.asarray(window, float)
     if w.ndim != 2 or 3 not in w.shape:
         raise ValueError(f"expected a (N, 3) or (3, N) window, got shape {w.shape}")
-    return w.T if w.shape[0] == 3 else w
+    return np.asfortranarray(w.T if w.shape[0] == 3 else w)
 
 
 def _path_length(x: np.ndarray, z: np.ndarray) -> float:

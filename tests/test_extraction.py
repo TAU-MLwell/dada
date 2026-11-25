@@ -6,6 +6,7 @@ import pytest
 
 from dada import (
     FEATURE_NAMES,
+    ActiGraphCsvLoader,
     AllWindowsSelector,
     AnyMovementSelector,
     Recording,
@@ -45,8 +46,18 @@ def test_person_row_matches_direct_computation(rec):
 def test_parallel_windows_give_identical_results(rec):
     one = extract_recording(rec, workers=1)
     many = extract_recording(rec, workers=3, chunk_size=10)
-    pd.testing.assert_frame_equal(one.windows, many.windows)
-    pd.testing.assert_series_equal(one.person, many.person)
+    pd.testing.assert_frame_equal(one.windows, many.windows, check_exact=True)
+    pd.testing.assert_series_equal(one.person, many.person, check_exact=True)
+
+
+def test_parallel_windows_identical_for_a_loaded_file(actigraph_file):
+    """The loader returns a Fortran-ordered array, unlike the in-memory fixture above."""
+    rec = ActiGraphCsvLoader(fs=30.0).load(actigraph_file)
+    assert rec.acc.flags.f_contiguous
+    one = extract_recording(rec, workers=1)
+    many = extract_recording(rec, workers=2, chunk_size=3)
+    pd.testing.assert_frame_equal(one.windows, many.windows, check_exact=True)
+    pd.testing.assert_series_equal(one.person, many.person, check_exact=True)
 
 
 def test_row_for_a_cohort_table(rec):

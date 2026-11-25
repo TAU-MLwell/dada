@@ -19,6 +19,15 @@ and the project uses [semantic versioning](https://semver.org/).
   identical window tables, person rows and window counts. Every test run also checks the person
   rows against values saved from the release.
 
+### Fixed
+- Parallel extraction (`extract_recording(..., workers > 1)`) now gives exactly the same values as
+  serial extraction, as documented. In 1.1.0 they differed in the last digits (relative differences
+  up to about 1e-13) because the per-window arithmetic depended on how the window was laid out in
+  memory. Windows are now put in one memory order before any computation, in
+  `SwayFeatureExtractor`, `BaselineExtractor` and `GaitQualityExtractor`. Results for files read
+  with `ActiGraphCsvLoader` and processed serially are unchanged, bit for bit. Windows passed in
+  from C-ordered arrays built in memory can move in the last digits.
+
 ## [1.1.0] - 2026-11-24
 
 First public release.

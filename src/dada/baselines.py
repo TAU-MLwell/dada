@@ -54,7 +54,7 @@ class BaselineExtractor:
     def extract(self, window: np.ndarray, fs: float) -> dict[str, float]:
         """Baseline features of a (3, N) or (N, 3) window sampled at ``fs`` Hz."""
         w = np.asarray(window, float)
-        w = w.T if w.shape[0] == 3 else w
+        w = np.asfortranarray(w.T if w.shape[0] == 3 else w)  # results independent of memory order
         g = w.mean(axis=0)
         dyn = w - g
         vm = np.linalg.norm(w, axis=1)
