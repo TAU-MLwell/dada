@@ -11,6 +11,9 @@ and the project uses [semantic versioning](https://semver.org/).
 - An overview figure at the top of the README.
 - The `examples` extra (`pip install -e ".[examples]"`) and a pre-commit configuration (ruff,
   nbstripout).
+- `docs/related_work.md`: what DADA takes from the methods it builds on, what it changes, and how it
+  compares with other open-source packages. The README gains a "Why DADA" section, and its citation
+  list adds Meyer et al. (2023), the source of the person-level distribution summary.
 
 ## [1.1.0] - 2026-11-24
 
