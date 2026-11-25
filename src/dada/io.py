@@ -9,15 +9,19 @@ subclasses (see ``OPEN_ISSUES.md``).
 
 from __future__ import annotations
 
+import dataclasses
 import gzip
 import re
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import ClassVar
 
 import numpy as np
 import pandas as pd
+
+from dada.registry import Component, component, param, stage
 
 
 @dataclass(frozen=True)
@@ -30,14 +34,28 @@ class Recording:
     start: datetime | None = None  # wall-clock start, for calendar days; None -> days counted from sample 0
 
 
-class RecordingLoader(ABC):
-    """Load one raw recording from a file."""
+@stage("loader", group="dada.loaders")
+class RecordingLoader(Component):
+    """Load one raw recording from a file.
+
+    Attributes:
+        suffixes: File-name endings this loader reads, e.g. ``(".csv", ".csv.gz")``; used to pick
+            files out of a directory.
+    """
+
+    suffixes: ClassVar[tuple[str, ...]] = ()
 
     @abstractmethod
     def load(self, path: str | Path) -> Recording:
         """Read ``path``."""
 
+    def participant_id(self, path: str | Path) -> str:
+        """The participant ID of a file: by default the file-name prefix up to the first ``_`` or ``.``."""
+        return Path(path).name.split("_")[0].split(".")[0]
 
+
+@component("actigraph_csv")
+@dataclass(eq=False)
 class ActiGraphCsvLoader(RecordingLoader):
     """ActiGraph raw-data CSV export (``.csv`` or ``.csv.gz``): a text preamble, then X, Y, Z in g.
 
@@ -56,28 +74,31 @@ class ActiGraphCsvLoader(RecordingLoader):
     is not supported yet.
     """
 
+    suffixes = (".csv", ".csv.gz")
     START_DATE = re.compile(r"Start\s+(?:Valid\s+)?Date\s+([0-9]{4}-[0-9]{2}-[0-9]{2}|[0-9/]+)")
     START_TIME = re.compile(r"Start\s+Time\s+([0-9]{2}:[0-9]{2}:[0-9]{2})")
     SAMPLE_RATE = re.compile(r"\bat\s+([0-9]+(?:\.[0-9]+)?)\s*Hz\b", re.IGNORECASE)
     MAX_PREAMBLE_LINES = 100
 
-    def __init__(
-        self, fs: float | None = None, preamble_lines: int | None = None, id_pattern: str | None = None
-    ) -> None:
-        if fs is not None and not fs > 0:
-            raise ValueError(f"fs must be positive, got {fs}")
-        self.fs = fs
-        self.preamble_lines = preamble_lines
-        self.id_pattern = re.compile(id_pattern) if id_pattern else None
+    fs: float | None = param(None, doc="sampling rate; None reads it from the file header", unit="Hz", gt=0)
+    preamble_lines: int | None = param(None, doc="lines before the data; None finds the first numeric row", ge=0)
+    id_pattern: str | None = param(
+        None, doc="regular expression whose first group is the participant ID; None uses the file-name prefix"
+    )
+    _id_regex: re.Pattern[str] | None = dataclasses.field(default=None, init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if self.fs is not None and not self.fs > 0:
+            raise ValueError(f"fs must be positive, got {self.fs}")
+        self._id_regex = re.compile(self.id_pattern) if self.id_pattern else None
 
     def participant_id(self, path: str | Path) -> str:
-        """ID from the file name."""
-        name = Path(path).name
-        if self.id_pattern:
-            m = self.id_pattern.search(name)
+        """ID from the file name: the first group of ``id_pattern`` if it matches, else the prefix."""
+        if self._id_regex:
+            m = self._id_regex.search(Path(path).name)
             if m:
                 return m.group(1)
-        return name.split("_")[0].split(".")[0]
+        return super().participant_id(path)
 
     def load(self, path: str | Path) -> Recording:
         """See base class."""

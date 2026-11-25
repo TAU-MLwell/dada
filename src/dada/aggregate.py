@@ -9,18 +9,21 @@ without a defined spectrum) are ignored. The standard deviation uses ``ddof`` (d
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 
 from dada.extractor import COMPACT_FEATURE_NAMES, FEATURE_NAMES, SwayFeatures
+from dada.registry import Component, component, param, stage
 
 PERCENTILES: tuple[int, ...] = (5, 15, 50, 85, 95, 99)
 
 
-class WindowAggregator(ABC):
+@stage("aggregator", group="dada.aggregators")
+class WindowAggregator(Component):
     """Collapse a subject's per-window metrics into one row."""
 
     @abstractmethod
@@ -39,12 +42,13 @@ class WindowAggregator(ABC):
         return pd.DataFrame({sid: self.aggregate(g) for sid, g in metrics.groupby(windows[subject_col])}).T
 
 
+@component("distribution")
+@dataclass(eq=False)
 class DistributionAggregator(WindowAggregator):
     """Mean, SD and six percentiles of each metric across windows."""
 
-    def __init__(self, percentiles: tuple[int, ...] = PERCENTILES, ddof: int = 0) -> None:
-        self.percentiles = percentiles
-        self.ddof = ddof
+    percentiles: tuple[int, ...] = param(PERCENTILES, doc="percentiles of each metric, in 0-100")
+    ddof: int = param(0, doc="delta degrees of freedom of the standard deviation", ge=0)
 
     def aggregate(self, windows: pd.DataFrame) -> pd.Series:
         """See base class."""

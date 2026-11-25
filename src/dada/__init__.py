@@ -15,6 +15,7 @@ See the README for many files and parallel extraction.
 from __future__ import annotations
 
 from dada.aggregate import PERCENTILES, DistributionAggregator, WindowAggregator
+from dada.errors import ConfigError, DadaError
 from dada.extraction import RecordingFeatures, extract_recording
 from dada.extractor import (
     COMPACT_FEATURE_NAMES,
@@ -41,6 +42,8 @@ __all__ = [
     "ActiGraphCsvLoader",
     "AllWindowsSelector",
     "AnyMovementSelector",
+    "ConfigError",
+    "DadaError",
     "DistributionAggregator",
     "ExtractorConfig",
     "GaitWindowSelector",

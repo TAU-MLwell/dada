@@ -8,11 +8,13 @@ is a subclass passed through ``dada.extractor.ExtractorConfig``.
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from dataclasses import dataclass
 
 import numpy as np
 from scipy import signal
+
+from dada.registry import Component, component, param, stage
 
 # ---------------------------------------------------------------- projection
 
@@ -26,7 +28,8 @@ class PlaneProjection:
     eigenvalues: np.ndarray  # all three, descending; covariance of the unfiltered window
 
 
-class PlaneProjector(ABC):
+@stage("projector", group="dada.projectors")
+class PlaneProjector(Component):
     """Map a raw triaxial window to a 2-D plane."""
 
     @abstractmethod
@@ -34,6 +37,8 @@ class PlaneProjector(ABC):
         """Project a (3, N) or (N, 3) window."""
 
 
+@component("pca")
+@dataclass(eq=False)
 class PCAPlaneProjector(PlaneProjector):
     """Per-window PCA on the centered signal.
 
@@ -43,8 +48,7 @@ class PCAPlaneProjector(PlaneProjector):
     ``SwayFeatureExtractor`` do not depend on the signs either way.
     """
 
-    def __init__(self, canonical_signs: bool = True) -> None:
-        self.canonical_signs = canonical_signs
+    canonical_signs: bool = param(True, doc="flip each eigenvector so that its largest loading is positive")
 
     def project(self, window: np.ndarray) -> PlaneProjection:
         """See base class."""
@@ -66,6 +70,8 @@ def _canonicalize(vecs: np.ndarray) -> np.ndarray:
     return vecs * np.where(pivot < 0, -1.0, 1.0)
 
 
+@component("flipped")
+@dataclass(eq=False)
 class FlippedPlaneProjector(PlaneProjector):
     """Wrap a projector and negate the second in-plane axis.
 
@@ -74,8 +80,7 @@ class FlippedPlaneProjector(PlaneProjector):
     on real windows.
     """
 
-    def __init__(self, base: PlaneProjector) -> None:
-        self.base = base
+    base: PlaneProjector = param(doc="the projector whose second in-plane axis is negated")
 
     def project(self, window: np.ndarray) -> PlaneProjection:
         """See base class."""
@@ -83,6 +88,8 @@ class FlippedPlaneProjector(PlaneProjector):
         return PlaneProjection(x=p.x, z=-p.z, eigenvalues=p.eigenvalues)
 
 
+@component("gravity_horizontal")
+@dataclass(eq=False)
 class GravityHorizontalProjector(PlaneProjector):
     """Horizontal plane orthogonal to gravity, with PCA axes within it (posturography frame).
 
@@ -99,8 +106,9 @@ class GravityHorizontalProjector(PlaneProjector):
     so the eigenvalue features do not depend on the choice of plane.
     """
 
-    def __init__(self, min_gravity_g: float = 0.5) -> None:
-        self.min_gravity_g = min_gravity_g
+    requires = frozenset({"gravity"})
+
+    min_gravity_g: float = param(0.5, doc="smallest window-mean acceleration accepted as gravity", unit="g", gt=0)
 
     def project(self, window: np.ndarray) -> PlaneProjection:
         """See base class."""
@@ -127,7 +135,8 @@ class GravityHorizontalProjector(PlaneProjector):
 # ---------------------------------------------------------------- filtering
 
 
-class SignalFilter(ABC):
+@stage("filter", group="dada.filters")
+class SignalFilter(Component):
     """A filter applied independently to each in-plane axis."""
 
     @abstractmethod
@@ -135,6 +144,8 @@ class SignalFilter(ABC):
         """Filter one axis sampled at ``fs`` Hz."""
 
 
+@component("identity")
+@dataclass(eq=False)
 class IdentityFilter(SignalFilter):
     """No filtering."""
 
@@ -143,6 +154,8 @@ class IdentityFilter(SignalFilter):
         return np.asarray(x, float)
 
 
+@component("butterworth_lowpass")
+@dataclass(eq=False)
 class ButterworthLowPass(SignalFilter):
     """Causal Butterworth low-pass, started in steady state at the first sample.
 
@@ -151,9 +164,12 @@ class ButterworthLowPass(SignalFilter):
     at the recording's sampling rate.
     """
 
-    def __init__(self, order: int = 4, cutoff_hz: float = 3.5) -> None:
-        self.order = order
-        self.cutoff_hz = cutoff_hz
+    order: int = param(4, doc="filter order", ge=1)
+    cutoff_hz: float = param(3.5, doc="cutoff frequency (-3 dB)", unit="Hz", gt=0)
+
+    def check_fs(self, fs: float) -> str | None:
+        """See base class."""
+        return _below_nyquist(self.cutoff_hz, fs)
 
     def apply(self, x: np.ndarray, fs: float) -> np.ndarray:
         """See base class."""
@@ -165,6 +181,8 @@ class ButterworthLowPass(SignalFilter):
         return y
 
 
+@component("butterworth_lowpass_zerophase")
+@dataclass(eq=False)
 class ZeroPhaseButterworthLowPass(SignalFilter):
     """Zero-phase (forward-backward) Butterworth low-pass (e.g. Mancini et al. 2012).
 
@@ -174,9 +192,12 @@ class ZeroPhaseButterworthLowPass(SignalFilter):
     upper spectral metrics (F95, centroid) then partly describe the filter.
     """
 
-    def __init__(self, order: int = 4, cutoff_hz: float = 3.5) -> None:
-        self.order = order
-        self.cutoff_hz = cutoff_hz
+    order: int = param(4, doc="filter order (of each pass)", ge=1)
+    cutoff_hz: float = param(3.5, doc="design cutoff frequency (-3 dB per pass)", unit="Hz", gt=0)
+
+    def check_fs(self, fs: float) -> str | None:
+        """See base class."""
+        return _below_nyquist(self.cutoff_hz, fs)
 
     def apply(self, x: np.ndarray, fs: float) -> np.ndarray:
         """See base class."""
@@ -189,6 +210,8 @@ class ZeroPhaseButterworthLowPass(SignalFilter):
         return signal.sosfiltfilt(sos, x)
 
 
+@component("butterworth_highpass_zerophase")
+@dataclass(eq=False)
 class ZeroPhaseButterworthHighPass(SignalFilter):
     """Zero-phase (forward-backward) Butterworth high-pass.
 
@@ -198,9 +221,12 @@ class ZeroPhaseButterworthHighPass(SignalFilter):
     is preserved.
     """
 
-    def __init__(self, order: int = 4, cutoff_hz: float = 0.3) -> None:
-        self.order = order
-        self.cutoff_hz = cutoff_hz
+    order: int = param(4, doc="filter order (of each pass)", ge=1)
+    cutoff_hz: float = param(0.3, doc="design cutoff frequency (-3 dB per pass)", unit="Hz", gt=0)
+
+    def check_fs(self, fs: float) -> str | None:
+        """See base class."""
+        return _below_nyquist(self.cutoff_hz, fs)
 
     def apply(self, x: np.ndarray, fs: float) -> np.ndarray:
         """See base class."""
@@ -211,6 +237,12 @@ class ZeroPhaseButterworthHighPass(SignalFilter):
             raise ValueError(f"cutoff {self.cutoff_hz} Hz must lie in (0, {fs / 2}) Hz at fs = {fs} Hz")
         sos = signal.butter(self.order, self.cutoff_hz, btype="highpass", fs=fs, output="sos")
         return signal.sosfiltfilt(sos, x)
+
+
+def _below_nyquist(cutoff_hz: float, fs: float) -> str | None:
+    if cutoff_hz < fs / 2:
+        return None
+    return f"cutoff_hz {cutoff_hz:g} Hz must be below half the sampling rate ({fs / 2:g} Hz)"
 
 
 # ---------------------------------------------------------------- spectrum
@@ -240,7 +272,8 @@ def _hamming(n: int) -> np.ndarray:
     return 0.54 - 0.46 * np.cos(2 * np.pi * np.arange(n, dtype=float) / (n - 1))
 
 
-class SpectrumEstimator(ABC):
+@stage("spectrum", group="dada.spectra")
+class SpectrumEstimator(Component):
     """Estimate the planar PSD from the two in-plane axes."""
 
     @abstractmethod
@@ -248,6 +281,8 @@ class SpectrumEstimator(ABC):
         """PSD of the plane signal sampled at ``fs`` Hz."""
 
 
+@component("summed_axis")
+@dataclass(eq=False)
 class SummedAxisSpectrum(SpectrumEstimator):
     """Sum of the two per-axis real one-sided Hamming-windowed periodograms.
 
@@ -283,7 +318,8 @@ def summed_spectrum(channels: list[np.ndarray], fs: float) -> Spectrum:
 # ---------------------------------------------------------------- spectral statistics
 
 
-class SpectralStatistics(ABC):
+@stage("spectral_stats", group="dada.spectral_stats")
+class SpectralStatistics(Component):
     """Summary statistics of a planar PSD (Prieto et al. 1996; Maurer & Peterka 2005 family)."""
 
     def power(self, s: Spectrum) -> float:
@@ -306,6 +342,8 @@ class SpectralStatistics(ABC):
         return float(np.sqrt(max(0.0, 1.0 - u1 * u1 / (u0 * u2))))
 
 
+@component("published")
+@dataclass(eq=False)
 class PublishedSpectralStatistics(SpectralStatistics):
     """Definitions as published by Prieto et al. (1996) and Huang et al. (2019).
 

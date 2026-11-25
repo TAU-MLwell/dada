@@ -11,9 +11,24 @@ and the project uses [semantic versioning](https://semver.org/).
   exactly these versions. Python 3.14 is added to the test matrix.
 - A `parallel` extra (`threadpoolctl`), which keeps each worker process of a parallel extraction
   single-threaded in BLAS.
+- Named components (`dada.registry`). Every loader, plane projector, filter, spectrum estimator,
+  spectral-statistics class and aggregator is registered under a name (e.g. `pca`,
+  `butterworth_lowpass`, `actigraph_csv`). It can be built from a plain specification
+  (`SignalFilter.from_spec({"type": "butterworth_lowpass", "cutoff_hz": 5})`) and turned back into one
+  (`to_spec()`). Building checks every name, parameter, type and range, and reports all problems
+  at once (`dada.ConfigError`, a `ValueError`), with the allowed names and the closest match.
+  Constructors, attributes and results are unchanged. This is the basis of the planned YAML
+  configuration.
+- Plugins: another package can add a component through an entry point (`dada.loaders`,
+  `dada.projectors`, `dada.filters`, `dada.spectra`, `dada.spectral_stats`, `dada.aggregators`),
+  without changes to DADA.
+- `RecordingLoader.participant_id()` (the file-name prefix by default) and
+  `RecordingLoader.suffixes`.
 
 ### Changed
 - The version number is defined once, in `dada.__version__`, and read from there at build time.
+- `ActiGraphCsvLoader.id_pattern` now holds the pattern string, as given, instead of the compiled
+  regular expression.
 
 ## [1.1.1] - 2026-11-25
 
