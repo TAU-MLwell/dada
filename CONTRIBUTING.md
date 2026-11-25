@@ -44,6 +44,13 @@ or real data.
   convention.
 - Tests and examples must not contain real participant data.
 
+**Adding a component.** Every configurable stage is a registered component: a dataclass subclass of
+a stage (`PlaneProjector`, `SignalFilter`, `SpectrumEstimator`, `SpectralStatistics`,
+`WindowAggregator`, `RecordingLoader`) whose fields are declared with `dada.registry.param`, so each
+has a description, a unit and a valid range. Register it with `@component("name")` above
+`@dataclass(eq=False)`. To ship a component in your own package instead, declare it as an entry
+point in the stage's group, e.g. `[project.entry-points."dada.filters"]`; see `dada/registry.py`.
+
 **Adding an input format.** Subclass `dada.io.RecordingLoader` and return a `dada.io.Recording`: an
 (N, 3) array in g, the sampling rate in Hz, a participant ID, and an optional wall-clock start. Add a
 test that writes a small synthetic file in that format. See `OPEN_ISSUES.md` for the formats

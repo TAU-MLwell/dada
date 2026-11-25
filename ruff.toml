@@ -37,6 +37,10 @@ ignore = [
 "tests/**" = ["D100", "D101", "D103", "S101"]
 "examples/*.ipynb" = ["D", "I002"]  # notebooks: no module docstring or __future__ import
 
+[lint.flake8-bugbear]
+# param() returns a dataclasses.Field, like dataclasses.field()
+extend-immutable-calls = ["dada.registry.param"]
+
 [lint.isort]
 no-lines-before = ["future"]
 required-imports = ["from __future__ import annotations"]
