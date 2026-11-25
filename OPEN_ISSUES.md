@@ -5,9 +5,9 @@ GitHub issue. Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Input formats
 
-**Only one input format is supported for now:** the ActiGraph raw-data CSV export, in the layout
-used for the Women's Health Study accelerometry recordings. That layout is a text preamble, an
-optional column-header row, then X, Y and Z in g, with no timestamp column (`dada.io.ActiGraphCsvLoader`).
+**Only one input format is supported for now:** the ActiGraph raw-data CSV export (`.csv` or
+`.csv.gz`). That is a text preamble, an optional column-header row, then X, Y and Z in g, with no
+timestamp column (`dada.io.ActiGraphCsvLoader`).
 
 Other formats will be added through pull requests when a user needs them. Candidates are ActiGraph
 `.gt3x`, Axivity `.cwa`, GENEActiv `.bin`, and generic CSV or Parquet with a timestamp column or
